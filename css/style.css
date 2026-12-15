@@ -1,0 +1,94 @@
+/* Northline Snow Plowing - shared stylesheet used by every page. */
+/* =====================================================
+   DESIGN TOKENS
+   Colors and base settings live in :root. Light theme is the
+   default; dark values apply when the visitor's device is in
+   dark mode. Change the colors here to restyle the whole site.
+   ===================================================== */
+:root{--bg:#eaf2f6;--surface:#fff;--ink:#0d2231;--muted:#4b6272;--line:#c6d6df;--deep:#0d2231;--on-deep:#eaf2f6;--accent:#f2b705;--on-accent:#1b1600;--ok:#1b7a4b;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1620;--surface:#112331;--ink:#e6f0f5;--muted:#9bb2c0;--line:#25404f;--deep:#06101a;--on-deep:#e6f0f5;--ok:#58c58d;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1620;--surface:#112331;--ink:#e6f0f5;--muted:#9bb2c0;--line:#25404f;--deep:#06101a;--on-deep:#e6f0f5;--ok:#58c58d;--err:#ff8a80;color-scheme:dark}
+/* =====================================================
+   BASE / TYPOGRAPHY
+   ===================================================== */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;line-height:1.02;margin:0 0 .5em;font-weight:700;letter-spacing:.005em}
+h1{font-size:clamp(3rem,10vw,6rem)}h2{font-size:clamp(2rem,5vw,3rem)}h3{font-size:1.5rem}
+p{margin:0 0 1em;max-width:62ch}
+/* Page width container used by every section */
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+/* =====================================================
+   HEADER + PROGRESS STEPS (1 About, 2 Quote, 3 Done)
+   ===================================================== */
+header.top{background:var(--deep);color:var(--on-deep)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px;gap:12px}
+.brand{flex:0 1 auto;min-width:0;white-space:nowrap;font:700 clamp(.75rem,3.7vw,1.5rem) "Barlow Condensed",sans-serif}
+.steps{display:flex;flex:0 0 auto;gap:8px;font-size:.9rem;white-space:nowrap}
+.steps span{padding:4px 12px;border-radius:99px;border:1px solid #4b6a7d;opacity:.7}
+.steps span.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);opacity:1;font-weight:600}
+/* Page wrappers. Each HTML file marks its page with class "page show". */
+.page{display:none}.page.show{display:block}
+/* =====================================================
+   PAGE 1: HERO, LIVE CONDITIONS PANEL, SERVICES, PRICING INFO
+   ===================================================== */
+.hero{background:var(--deep);color:var(--on-deep);padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.hero p{color:#c4d6e0;font-size:1.15rem}
+/* Yellow and blue caution stripe under the hero */
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--accent) 0 18px,var(--deep) 18px 36px)}
+/* Buttons (primary yellow, .alt = outlined) */
+.btn{display:inline-block;border:0;border-radius:6px;background:var(--accent);color:var(--on-accent);font:700 1.35rem "Barlow Condensed",sans-serif;padding:14px 30px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+/* Keyboard focus ring */
+:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+/* Live conditions panel */
+.live{background:var(--surface);color:var(--ink);border-radius:10px;padding:20px;border:1px solid var(--line)}
+.live h3{margin-bottom:.2em}
+.live .row{display:flex;gap:8px;margin:10px 0}
+.live input{flex:1;min-width:0}
+.live .out{min-height:4.5em;white-space:pre-wrap;font-size:1rem;color:var(--ink)}
+.live small{color:var(--muted)}
+/* Services row and pricing section */
+section.band{padding:56px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.grid3 h3{border-left:6px solid var(--accent);padding-left:12px}
+.facts{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* =====================================================
+   PAGE 2: QUOTE FORM + LIVE PRICE CARD
+   ===================================================== */
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px}
+label{display:block;font-weight:600;margin-bottom:4px}
+.field{margin-bottom:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* Two-column layout: form on the left, sticky price card on the right */
+.quote{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start;padding:40px 0 64px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px}
+.price{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);border-top:8px solid var(--accent)}
+.total{font:700 4rem/1 "Barlow Condensed",sans-serif;margin:6px 0 14px}
+.lines{list-style:none;padding:0;margin:0 0 14px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.checks label{font-weight:400;display:flex;gap:10px;align-items:center;margin:6px 0}
+.checks input{width:auto}
+.err{color:var(--err);font-weight:600;min-height:1.4em}
+.note{color:var(--muted);font-size:.95rem}
+.new-quote{display:block;width:max-content;margin:16px 0 0}
+.contact{display:flex;flex-wrap:nowrap;gap:10px;margin:14px 0}
+.contact .btn{flex:1 1 0;min-width:0;text-align:center;padding:14px 12px;overflow-wrap:anywhere}
+/* =====================================================
+   PAGE 3: THANK YOU + CONTACT BUTTONS
+   ===================================================== */
+.thanks{padding:72px 0;text-align:left}
+.thanks pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;white-space:pre-wrap;font:inherit;max-width:60ch}
+.direct-contact{max-width:62ch;margin:28px 0 16px;text-align:left;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:clamp(1.35rem,4vw,2rem);font-weight:700;line-height:1.2;letter-spacing:.02em}
+/* Footer */
+footer{background:var(--deep);color:#9bb2c0;padding:24px 0;font-size:.95rem}
+/* =====================================================
+   RESPONSIVE (phones and small tablets) + MOTION
+   ===================================================== */
+@media (max-width:820px){.hero .wrap,.quote,.grid3,.two{grid-template-columns:minmax(0,1fr)}.price{position:static}.hero{padding:40px 0 48px}section.band{padding:40px 0}.quote{gap:20px;padding:28px 0 48px}.card{padding:20px}}
+@media (max-width:480px){.wrap{padding-right:18px;padding-left:18px}header.top .wrap{flex-direction:row;align-items:center;padding-top:14px;padding-bottom:14px;gap:6px}.brand{font-size:clamp(.68rem,3.4vw,.95rem)}.steps{gap:3px;font-size:clamp(.55rem,2.6vw,.7rem)}.steps span{padding:3px 5px}.thanks{padding:40px 18px}.contact{gap:6px}.contact .btn{font-size:clamp(.85rem,4vw,1.1rem);padding:10px 6px}#send{font-size:clamp(.95rem,4vw,1.05rem);padding:10px 16px}.hero .wrap{gap:24px}.live{padding:16px}}
+@media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .7s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}

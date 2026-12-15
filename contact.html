@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northline Snow Plowing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<!-- Google Fonts (Barlow Condensed + Barlow). Needs internet; system fonts are used as fallback offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- All styling lives in one shared file -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ===== HEADER: business name + progress steps ===== -->
+<header class="top"><div class="wrap"><div class="brand">Northline Snow Plowing</div>
+<div class="steps" aria-label="Progress"><span id="s1">About</span><span id="s2">Quote</span><span id="s3" class="on">Done</span></div></div></header>
+
+<main>
+<!-- ===== PAGE 3: THANK YOU + contact buttons (email, WhatsApp, call) ===== -->
+<div class="page show" id="p-thanks"><div class="wrap thanks">
+  <h1>Thank you.</h1>
+  <p>We appreciate you choosing Northline Snow Plowing. The owner will reach out to agree on when we will come.</p>
+  <pre id="summary"></pre>
+  <p class="note" id="status"></p>
+  <p class="direct-contact">To make sure we hear from you fast, you can also reach the owner directly:</p>
+  <a href="index.html" class="note">Start a new quote</a>
+</div></div>
+</main>
+<!-- ===== FOOTER ===== -->
+<footer><div class="wrap">Northline Snow Plowing. Fair rates, posted up front.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// Read the request saved by services.html. If there is none, go back to the form.
+let data=null;
+try{data=JSON.parse(sessionStorage.getItem("northlineRequest")||"null")}catch(e){}
+if(!data||!data.msg){location.replace("services.html")}
+else{
+  const msg=data.msg;
+  $("summary").textContent=msg;
+  $("status").textContent=data.status||"";
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northline Snow Plowing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<!-- Google Fonts (Barlow Condensed + Barlow). Needs internet; system fonts are used as fallback offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- All styling lives in one shared file -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- ===== HEADER: business name + progress steps ===== -->
+<header class="top"><div class="wrap"><div class="brand">Northline Snow Plowing</div>
+<div class="steps" aria-label="Progress"><span id="s1" class="on">About</span><span id="s2">Quote</span><span id="s3">Done</span></div></div></header>
+
+<main>
+<!-- ===== PAGE 1: ABOUT (hero, live conditions, services, pricing info). The single button goes to services.html ===== -->
+<div class="page show" id="p-home">
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>Snow gone before you wake up.</h1>
+      <p>We clear driveways, walkways and parking lots at fair, posted rates. No surprise fees: you see your price before you book, and you talk to the owner directly about when we arrive.</p>
+      <a class="btn" href="services.html" id="go">Get my price</a>
+    </div>
+    <div class="live" role="region" aria-label="Live conditions">
+      <h3>Conditions in your town right now</h3>
+      <p class="note" id="today"></p>
+      <div class="row"><input id="town" type="text" placeholder="Enter your town" aria-label="Your town" autocomplete="address-level2"><button class="btn" id="chk" style="font-size:1.1rem;padding:8px 16px">Check</button></div>
+      <div class="out" id="liveOut" aria-live="polite">Enter your town to see the latest snow and weather report.</div>
+      <small id="liveSrc"></small>
+    </div>
+  </div></div>
+  <div class="stripe"></div>
+  <section class="band"><div class="wrap grid3">
+    <div><h3>Driveways</h3><p>Cleared wall to wall, with the end-of-driveway ridge pushed back so you can pull out.</p></div>
+    <div><h3>Walkways and steps</h3><p>Shoveled and blown clear, with ice melt available so footing is safe.</p></div>
+    <div><h3>Parking lots</h3><p>Priced by area and snow depth, with early-morning scheduling for stores and offices.</p></div>
+  </div></section>
+  <section class="facts band"><div class="wrap"><h2>How pricing works</h2>
+    <p>Your price depends on three things: the area to clear, how deep the snow is, and how soon you need us. Each is shown line by line on the next page. Seasonal customers get a discount on every visit.</p></div></section>
+</div>
+</main>
+<!-- ===== FOOTER ===== -->
+<footer><div class="wrap">Northline Snow Plowing. Fair rates, posted up front.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// ---- Live conditions (Open-Meteo geocoding + forecast, no API key) ----
+$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+
+const weatherDescriptions={
+  0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",
+  45:"Foggy",48:"Icy fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",
+  56:"Light freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",
+  65:"Heavy rain",66:"Light freezing rain",67:"Freezing rain",71:"Light snow",
+  73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Light rain showers",
+  81:"Rain showers",82:"Heavy rain showers",85:"Light snow showers",
+  86:"Heavy snow showers",95:"Thunderstorms",96:"Thunderstorms with hail",
+  99:"Thunderstorms with heavy hail"
+};
+
+async function fetchLiveWeather(){
+  const town=$("town").value.trim();
+  if(!town){$("liveOut").textContent="Type your town first.";return}
+  $("liveOut").textContent="Checking the latest reports…";$("liveSrc").textContent="";
+  try{
+    const geoUrl=new URL("https://geocoding-api.open-meteo.com/v1/search");
+    geoUrl.searchParams.set("name",town);
+    geoUrl.searchParams.set("count","10");
+    geoUrl.searchParams.set("language","en");
+    geoUrl.searchParams.set("format","json");
+    const geoRes=await fetch(geoUrl);
+    if(!geoRes.ok)throw new Error("Location lookup failed");
+    const geo=await geoRes.json();
+    const place=(geo.results||[]).find(r=>r.country_code==="US");
+    if(!place)throw new Error("No US location found");
+
+    const weatherUrl=new URL("https://api.open-meteo.com/v1/forecast");
+    weatherUrl.searchParams.set("latitude",place.latitude);
+    weatherUrl.searchParams.set("longitude",place.longitude);
+    weatherUrl.searchParams.set("current","temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,snowfall,weather_code,wind_speed_10m");
+    weatherUrl.searchParams.set("hourly","temperature_2m,precipitation_probability,snowfall,weather_code");
+    weatherUrl.searchParams.set("temperature_unit","fahrenheit");
+    weatherUrl.searchParams.set("wind_speed_unit","mph");
+    weatherUrl.searchParams.set("precipitation_unit","inch");
+    weatherUrl.searchParams.set("forecast_days","3");
+    weatherUrl.searchParams.set("timezone","auto");
+    const weatherRes=await fetch(weatherUrl);
+    if(!weatherRes.ok)throw new Error("Weather lookup failed");
+    const weather=await weatherRes.json();
+
+    const current=weather.current;
+    const hourly=weather.hourly;
+    const now=String(current.time).slice(0,16);
+    let start=hourly.time.findIndex(t=>t>=now);
+    if(start<0)start=0;
+    const end=Math.min(start+48,hourly.time.length);
+    const next48=hourly.snowfall.slice(start,end);
+    const probabilities=hourly.precipitation_probability.slice(start,end);
+    const snowfall=next48.reduce((sum,value)=>sum+(Number(value)||0),0);
+    const peakProbability=Math.max(...probabilities.map(Number).map(v=>Number.isFinite(v)?v:0));
+    const description=weatherDescriptions[current.weather_code]||"Current conditions available";
+    const state=place.admin1?place.admin1+", ":"";
+    const demand=snowfall>=2?"High plowing demand likely.":snowfall>=0.5?"Moderate plowing demand likely.":"Low plowing demand currently.";
+
+    $("liveOut").textContent=
+      place.name+" "+state+"US: "+description+". "+
+      Math.round(current.temperature_2m)+"°F (feels like "+Math.round(current.apparent_temperature)+"°F), "+
+      current.relative_humidity_2m+"% humidity, wind "+Math.round(current.wind_speed_10m)+" mph. "+
+      "Next 48 hours: "+snowfall.toFixed(1)+" in of forecast snow"+
+      (peakProbability>0?", up to "+peakProbability+"% precipitation chance":"")+". "+demand;
+
+    const source=document.createElement("a");
+    source.href="https://open-meteo.com/";
+    source.target="_blank";
+    source.rel="noopener";
+    source.textContent="Open-Meteo weather data";
+    $("liveSrc").textContent="Source: ";
+    $("liveSrc").append(source);
+  }catch(e){
+    $("liveOut").textContent="Could not find live weather for that US location. Check the town and state, then try again.";
+  }
+}
+
+$("chk").addEventListener("click",fetchLiveWeather);
+$("town").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    fetchLiveWeather();
+  }
+});
+</script>
+</body>
+</html>
