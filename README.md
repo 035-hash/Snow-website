@@ -42,7 +42,12 @@ The fonts load from Google Fonts, so they need an internet connection. Offline, 
 ## Features that need setup on your own host
 
 - **Live conditions (page 1):** uses the free Open-Meteo geocoding and forecast APIs, with no API key. Enter a US town and it shows the current temperature, feels-like temperature, humidity, wind, 48-hour snowfall forecast, precipitation chance, and likely plowing demand.
-- **Receiving requests:** the site cannot send email by itself. The customer taps the email, WhatsApp or call button on the thank-you page and the full request is filled in for them. To receive requests automatically, connect a form service (for example Formspree) or your own backend in the send handler at the bottom of `services.html`.
+- **Receiving requests:** deploy the project to Vercel and configure these project environment variables:
+  - `GMAIL_USER`: the Gmail account that sends the mail.
+  - `GMAIL_APP_PASSWORD`: a Gmail app password for that account.
+  - `MAIL_TO`: the webmail address that should receive form submissions.
+
+  Redeploy after changing them. The quote form posts to `/api/send-mail`; the function requires `nodemailer`, which is declared in `package.json`.
 
 ## Hiding upstream API secrets on Vercel
 

@@ -1,8 +1,7 @@
 {
-  "name": "northline-snow-plowing-quote",
-  "version": "1.0.0",
+  "name": "northline-snow-plowing",
   "private": true,
   "dependencies": {
-    "nodemailer": "^6.9.14"
+    "nodemailer": "^6.9.16"
   }
 }
