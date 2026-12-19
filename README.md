@@ -43,3 +43,20 @@ The fonts load from Google Fonts, so they need an internet connection. Offline, 
 
 - **Live conditions (page 1):** uses the free Open-Meteo geocoding and forecast APIs, with no API key. Enter a US town and it shows the current temperature, feels-like temperature, humidity, wind, 48-hour snowfall forecast, precipitation chance, and likely plowing demand.
 - **Receiving requests:** the site cannot send email by itself. The customer taps the email, WhatsApp or call button on the thank-you page and the full request is filled in for them. To receive requests automatically, connect a form service (for example Formspree) or your own backend in the send handler at the bottom of `services.html`.
+
+## Hiding upstream API secrets on Vercel
+
+`api/proxy.js` is a Vercel serverless function that keeps an upstream API key out of browser/source code. In Vercel project settings, add these environment variables:
+
+- `UPSTREAM_API_URL`: the complete upstream endpoint URL.
+- `UPSTREAM_API_KEY`: the secret, if the upstream requires one.
+- Optional: `UPSTREAM_API_KEY_HEADER` (defaults to `Authorization`) and `UPSTREAM_API_KEY_PREFIX` (defaults to `Bearer `). Set the prefix to an empty string for keys sent with no prefix.
+
+Redeploy after changing environment variables. The browser can call `/api/proxy?` with normal GET query parameters or POST JSON. For example:
+
+```javascript
+const response = await fetch("/api/proxy?city=Chicago");
+const data = await response.json();
+```
+
+Do not put the upstream key in `NEXT_PUBLIC_*`, `VITE_*`, HTML, JavaScript, or repository files. Browser DevTools can still show `/api/proxy`, its request parameters, and its response. This server-side proxy hides secrets from browser/source code, but it cannot make an API impossible to inspect or undiscoverable. Do not use this pattern for GitHub Pages alone, because GitHub Pages cannot run server-side code or protect a secret.

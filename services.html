@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Northline Snow Plowing</title>
+<title>Get Your Snow Plowing Price | Northline Snow Plowing</title>
+<meta name="description" content="Get an instant snow plowing estimate by area, snow depth and timing. Send your request and the owner will contact you.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <!-- Google Fonts (Barlow Condensed + Barlow). Needs internet; system fonts are used as fallback offline. -->
@@ -61,7 +61,30 @@
 </div></div>
 </main>
 <!-- ===== FOOTER ===== -->
-<footer><div class="wrap">Northline Snow Plowing. Fair rates, posted up front.</div></footer>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-main">
+      <div>
+        <p class="footer-brand"><strong>Northline Snow Plowing</strong></p>
+        <p class="footer-tagline">Fair rates, posted up front.</p>
+      </div>
+      <div>
+        <h2 class="footer-heading">Contact</h2>
+        <p>Phone: <a href="tel:+1XXXXXXXXXX">[Your phone number]</a></p>
+        <p>Email: <a href="mailto:[you@yourdomain.com]">[you@yourdomain.com]</a></p>
+      </div>
+      <div>
+        <h2 class="footer-heading">Service</h2>
+        <p>Serving: All States</p>
+        <p>Hours: 24/7 in all conditions</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <a href="privacy.html">Privacy Policy</a>
+      <p>&copy; 2026 Northline Snow Plowing. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -72,6 +95,12 @@ let last=null;
 const RATE={driveway:30,walkway:22,lot:14}; // dollars per 1,000 sq ft
 const MIN={driveway:45,walkway:35,lot:90,roof:120};
 const SALT=15, HAUL=40, DISC=.15, ROOF_PER_1000=60;
+
+// ---- Where the request gets emailed ----
+// This posts to a Vercel serverless function (api/send-mail.js) that sends
+// the message via Gmail SMTP. Deploy this whole project to Vercel and set
+// GMAIL_USER, GMAIL_APP_PASSWORD and MAIL_TO as environment variables there.
+const MAIL_ENDPOINT = "/api/send-mail";
 
 // Works out the price and the line-by-line breakdown from the form values
 function calc(){
@@ -98,7 +127,7 @@ function render(){
 document.querySelectorAll("#form select,#form input[type=number],#form input[type=checkbox]").forEach(e=>{e.addEventListener("input",render);e.addEventListener("change",render)});
 
 function opt(id){const e=$(id);return e.options[e.selectedIndex].text}
-// Builds the plain-text request that is shown on the thank-you page and sent to the owner
+// Builds the plain-text request that is shown on the thank-you page and emailed to the owner
 function build(){
   const r=last;
   return "Snow plowing request\n"+
@@ -107,7 +136,7 @@ function build(){
    "Extras: "+(["salt","haul","season"].filter(i=>$(i).checked).map(i=>({salt:"ice melt",haul:"haul-away",season:"seasonal"}[i])).join(", ")||"none")+"\n"+
    "Estimated price: "+money(r.total)+"\nBest time to reach me: "+($("when").value.trim()||"any time");
 }
-// Send button: validate, save the request, then go to the thank-you page (contact.html)
+// Send button: validate, email the request to the owner's hosting webmail, then go to the thank-you page
 $("send").addEventListener("click",async()=>{
   const requiredFields=[
     ["svc","a service"],["area","the area to clear"],["depth","the snow depth"],["urg","when you need us"],
@@ -121,13 +150,34 @@ $("send").addEventListener("click",async()=>{
   $("err").textContent="";
   render();
   const msg=build();
-  let status="Please tap one of the buttons below so your request reaches the owner right away.";
-  // Optional: saved automatically only in the hosted Claude version (db). Skipped on a normal web host.
+  const sendBtn=$("send"); sendBtn.disabled=true; sendBtn.textContent="Sending...";
+  let status="Please call or email the owner directly, your request could not be sent automatically.";
+
   try{
-    const db=typeof claude!=="undefined"?await Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(null),2500))]):null;
-    if(db){await db.doc("requests/r"+Date.now()).set({text:msg,total:last.total,at:Date.now()});status="Your request has been saved for the owner."}
-  }catch(e){}
-  // Hand the request to the next page
+    const res=await fetch(MAIL_ENDPOINT,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        name:$("name").value.trim(),
+        phone:$("phone").value.trim(),
+        email:$("email").value.trim(),
+        address:$("addr").value.trim(),
+        service:opt("svc"),
+        area_sqft:last.a,
+        snow_depth:opt("depth"),
+        timing:opt("urg"),
+        extras:["salt","haul","season"].filter(i=>$(i).checked).map(i=>({salt:"ice melt",haul:"haul-away",season:"seasonal"}[i])).join(", ")||"none",
+        estimated_price:money(last.total),
+        best_time_to_reach:$("when").value.trim()||"any time",
+        full_message:msg
+      })
+    });
+    const data=await res.json().catch(()=>({ok:false}));
+    status = (res.ok && data.ok) ? "Your request has been emailed to the owner." : status;
+  }catch(e){ /* network or server error: status stays as the fallback message */ }
+
+  sendBtn.disabled=false; sendBtn.textContent="Send request to the owner";
+  // Hand the request and status to the thank-you page
   try{sessionStorage.setItem("northlineRequest",JSON.stringify({msg:msg,status:status}))}catch(e){}
   location.href="contact.html";
 });
