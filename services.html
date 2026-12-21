@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="utf-8">
 <title>Get Your Snow Plowing Price | Northline Snow Plowing</title>
 <meta name="description" content="Get an instant snow plowing estimate by area, snow depth and timing. Send your request and the owner will contact you.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- All styling lives in one shared file -->
 <link rel="stylesheet" href="css/style.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <!-- ===== HEADER: business name + progress steps ===== -->
@@ -22,34 +24,36 @@
   <h2 style="margin-top:36px">Get your price</h2>
   <p>Fill in the details. Your price updates as you type, then send your request and the owner will contact you to set a day and time.</p>
   <div class="quote">
-<form action="https://formsubmit.co/leahdavies035@gmail.com" method="POST">
-  <div class="field"><label for="svc">Service</label>
-        <select id="svc" name="service" required><option value="driveway">Driveway</option><option value="walkway">Walkway and steps</option><option value="lot">Parking lot</option><option value="roof">Roof snow raking</option></select></div>
+    <div class="card" id="form" role="form" aria-label="Quote request">
+      <div class="field"><label for="svc">Service</label>
+        <select id="svc" required><option value="driveway">Driveway</option><option value="walkway">Walkway and steps</option><option value="lot">Parking lot</option><option value="roof">Roof snow raking</option></select></div>
       <div class="two">
-        <div class="field"><label for="area">Area to clear (sq ft)</label><input id="area" name="area" type="number" min="50" max="200000" value="600" inputmode="numeric" required></div>
+        <div class="field"><label for="area">Area to clear (sq ft)</label><input id="area" type="number" min="50" max="200000" value="600" inputmode="numeric" required></div>
         <div class="field"><label for="depth">Snow depth</label>
-          <select id="depth" name="snow_depth" required><option value="1">1 to 3 in</option><option value="1.35">4 to 6 in</option><option value="1.8">7 to 12 in</option><option value="2.4">Over 12 in</option></select></div>
+          <select id="depth" required><option value="1">1 to 3 in</option><option value="1.35">4 to 6 in</option><option value="1.8">7 to 12 in</option><option value="2.4">Over 12 in</option></select></div>
       </div>
       <div class="field"><label for="urg">When do you need us?</label>
-        <select id="urg" name="timing" required><option value="1">Next available visit</option><option value="1.25">Within 4 hours</option><option value="1.5">Emergency, as soon as possible</option></select></div>
+        <select id="urg" required><option value="1">Next available visit</option><option value="1.25">Within 4 hours</option><option value="1.5">Emergency, as soon as possible</option></select></div>
       <div class="field checks"><label style="font-weight:600">Extras</label>
-        <label><input type="checkbox" id="salt" name="extras" value="salt"> Ice melt on cleared areas</label>
-        <label><input type="checkbox" id="haul" name="extras" value="haul"> Haul away piled snow</label>
-        <label><input type="checkbox" id="season" name="extras" value="seasonal"> Seasonal customer (15% off each visit)</label></div>
+        <label><input type="checkbox" id="salt"> Ice melt on cleared areas</label>
+        <label><input type="checkbox" id="haul"> Haul away piled snow</label>
+        <label><input type="checkbox" id="season"> Seasonal customer (15% off each visit)</label></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
       <h3>Your contact details</h3>
       <div class="two">
-        <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
-        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="field"><label for="name">Full name</label><input id="name" autocomplete="name" required></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" required></div>
       </div>
-      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-      <div class="field"><label for="addr">Service address</label><input id="addr" name="address" autocomplete="street-address" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="addr">Service address</label><input id="addr" autocomplete="street-address" required></div>
       <div class="field"><label for="when">When should the owner reach you to discuss your visit?</label>
-        <input id="when" name="best_time" placeholder="For example: weekdays after 5 pm, or text me" required></div>
+        <input id="when" placeholder="For example: weekdays after 5 pm, or text me" required></div>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty<input id="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="cf-turnstile field" data-sitekey="YOUR_TURNSTILE_SITE_KEY"></div>
       <div class="err" id="err" role="alert"></div>
-      <button class="btn" id="send" type="button">Send request to the owner</button>
+      <button class="btn" id="send">Send request to the owner</button>
       <a href="index.html" class="note new-quote">Start a new quote</a>
-    </form>
+    </div>
     <aside class="card price" aria-live="polite">
       <h3>Your price</h3>
       <div class="total" id="total">$0</div>
@@ -96,12 +100,6 @@ const RATE={driveway:30,walkway:22,lot:14}; // dollars per 1,000 sq ft
 const MIN={driveway:45,walkway:35,lot:90,roof:120};
 const SALT=15, HAUL=40, DISC=.15, ROOF_PER_1000=60;
 
-// ---- Where the request gets emailed ----
-// This posts to a Vercel serverless function (api/send-mail.js) that sends
-// the message via Gmail SMTP. Deploy this whole project to Vercel and set
-// GMAIL_USER, GMAIL_APP_PASSWORD and MAIL_TO as environment variables there.
-const MAIL_ENDPOINT = "/api/send-mail";
-
 // Works out the price and the line-by-line breakdown from the form values
 function calc(){
   const s=$("svc").value, a=Math.max(0,+$("area").value||0), d=+$("depth").value, u=+$("urg").value;
@@ -127,7 +125,7 @@ function render(){
 document.querySelectorAll("#form select,#form input[type=number],#form input[type=checkbox]").forEach(e=>{e.addEventListener("input",render);e.addEventListener("change",render)});
 
 function opt(id){const e=$(id);return e.options[e.selectedIndex].text}
-// Builds the plain-text request that is shown on the thank-you page and emailed to the owner
+// Builds the plain-text request that is shown on the thank-you page and sent to the owner
 function build(){
   const r=last;
   return "Snow plowing request\n"+
@@ -136,7 +134,7 @@ function build(){
    "Extras: "+(["salt","haul","season"].filter(i=>$(i).checked).map(i=>({salt:"ice melt",haul:"haul-away",season:"seasonal"}[i])).join(", ")||"none")+"\n"+
    "Estimated price: "+money(r.total)+"\nBest time to reach me: "+($("when").value.trim()||"any time");
 }
-// Send button: validate, email the request to the owner's hosting webmail, then go to the thank-you page
+// Send button: validate, save the request, then go to the thank-you page (contact.html)
 $("send").addEventListener("click",async()=>{
   const requiredFields=[
     ["svc","a service"],["area","the area to clear"],["depth","the snow depth"],["urg","when you need us"],
@@ -147,40 +145,28 @@ $("send").addEventListener("click",async()=>{
   if(miss){$("err").textContent="Please enter "+miss[1]+" so the owner can reach you.";$(miss[0]).focus();return}
   if(!$("email").checkValidity()){$("err").textContent="Please enter a valid email address.";$("email").focus();return}
   if(!(+$("area").value>0)){$("err").textContent="Enter the area to clear in square feet.";$("area").focus();return}
+  const token=(document.querySelector('[name="cf-turnstile-response"]')||{}).value||"";
+  if(!token){$("err").textContent="Please complete the security check above the send button.";return}
   $("err").textContent="";
   render();
-  const msg=build();
-  const sendBtn=$("send"); sendBtn.disabled=true; sendBtn.textContent="Sending...";
-  let status="Please call or email the owner directly, your request could not be sent automatically.";
-
+  const msg=build(), btn=$("send");
+  btn.disabled=true; btn.textContent="Sending…";
+  let status="We could not send your request automatically. Please tap one of the buttons below so it reaches the owner right away.";
+  // Send to the serverless endpoint (api/quote.js on your host)
   try{
-    const res=await fetch(MAIL_ENDPOINT,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        name:$("name").value.trim(),
-        phone:$("phone").value.trim(),
-        email:$("email").value.trim(),
-        address:$("addr").value.trim(),
-        service:opt("svc"),
-        area_sqft:last.a,
-        snow_depth:opt("depth"),
-        timing:opt("urg"),
-        extras:["salt","haul","season"].filter(i=>$(i).checked).map(i=>({salt:"ice melt",haul:"haul-away",season:"seasonal"}[i])).join(", ")||"none",
-        estimated_price:money(last.total),
-        best_time_to_reach:$("when").value.trim()||"any time",
-        full_message:msg
-      })
-    });
-    const data=await res.json().catch(()=>({ok:false}));
-    status = (res.ok && data.ok) ? "Your request has been emailed to the owner." : status;
-  }catch(e){ /* network or server error: status stays as the fallback message */ }
-
-  sendBtn.disabled=false; sendBtn.textContent="Send request to the owner";
-  // Hand the request and status to the thank-you page
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),12000);
+    const res=await fetch("/api/quote",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({
+      name:$("name").value.trim(),phone:$("phone").value.trim(),email:$("email").value.trim(),address:$("addr").value.trim(),
+      bestTime:$("when").value.trim(),estimate:money(last.total),message:msg,website:$("website").value,turnstileToken:token})});
+    clearTimeout(timer);
+    if(res.ok)status="Your request has been sent to the owner.";
+  }catch(e){}
+  // Hand the request to the thank-you page
   try{sessionStorage.setItem("northlineRequest",JSON.stringify({msg:msg,status:status}))}catch(e){}
   location.href="contact.html";
 });
+// Re-enable the button if the visitor comes back with the browser Back button
+window.addEventListener("pageshow",()=>{$("send").disabled=false;$("send").textContent="Send request to the owner";try{turnstile.reset()}catch(e){}});
 render();
 </script>
 </body>

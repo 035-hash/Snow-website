@@ -1,7 +1,1 @@
-{
-  "name": "northline-snow-plowing",
-  "private": true,
-  "dependencies": {
-    "nodemailer": "^6.9.16"
-  }
-}
+{ "type": "module" }

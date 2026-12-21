@@ -24,6 +24,7 @@
   <pre id="summary"></pre>
   <p class="note" id="status"></p>
   <p class="direct-contact">To make sure we hear from you fast, you can also reach the owner directly:</p>
+  <div class="contact" id="contactBtns"></div>
   <a href="index.html" class="note">Start a new quote</a>
 </div></div>
 </main>
@@ -56,6 +57,9 @@
 <script>
 const $=id=>document.getElementById(id);
 
+// ---- EDIT THESE: your real contact details (WhatsApp: country code + digits only) ----
+const OWNER={phone:"+1XXXXXXXXXX",email:"you@yourdomain.com",whatsapp:"1XXXXXXXXXX"};
+
 // Read the request saved by services.html. If there is none, go back to the form.
 let data=null;
 try{data=JSON.parse(sessionStorage.getItem("northlineRequest")||"null")}catch(e){}
@@ -64,6 +68,10 @@ else{
   const msg=data.msg;
   $("summary").textContent=msg;
   $("status").textContent=data.status||"";
+  const mk=(label,href)=>{const a=document.createElement("a");a.className="btn";a.textContent=label;a.href=href;if(href.startsWith("http")){a.target="_blank";a.rel="noopener"}$("contactBtns").append(a)};
+  mk("Email","mailto:"+OWNER.email+"?subject="+encodeURIComponent("Snow plowing request")+"&body="+encodeURIComponent(msg));
+  mk("WhatsApp","https://wa.me/"+OWNER.whatsapp+"?text="+encodeURIComponent(msg));
+  mk("Call","tel:"+OWNER.phone);
 }
 
 </script>

@@ -42,26 +42,20 @@ The fonts load from Google Fonts, so they need an internet connection. Offline, 
 ## Features that need setup on your own host
 
 - **Live conditions (page 1):** uses the free Open-Meteo geocoding and forecast APIs, with no API key. Enter a US town and it shows the current temperature, feels-like temperature, humidity, wind, 48-hour snowfall forecast, precipitation chance, and likely plowing demand.
-- **Receiving requests:** deploy the project to Vercel and configure these project environment variables:
-  - `GMAIL_USER`: the Gmail account that sends the mail.
-  - `GMAIL_APP_PASSWORD`: a Gmail app password for that account.
-  - `MAIL_TO`: the webmail address that should receive form submissions.
+- **Receiving requests:** the site cannot send email by itself. The customer taps the email, WhatsApp or call button on the thank-you page and the full request is filled in for them. To receive requests automatically, connect a form service (for example Formspree) or your own backend in the send handler at the bottom of `services.html`.
 
-  Redeploy after changing them. The quote form posts to `/api/send-mail`; the function requires `nodemailer`, which is declared in `package.json`.
+## Deploying the quote form (Vercel)
 
-## Hiding upstream API secrets on Vercel
+1. Keep the folder layout exactly as above, plus `api/quote.js` and `package.json` (`{"type":"module"}`, needed for the `export default` syntax).
+2. In Vercel > Settings > Environment Variables add `QUOTE_FORWARD_URL` (e.g. your Formspree endpoint) and/or `RESEND_API_KEY` + `OWNER_EMAIL` (+ `RESEND_FROM`). Redeploy.
+3. Edit `const OWNER=` in `contact.html` with your real phone, email and WhatsApp number.
+`services.html` posts to `/api/quote`; opening files by double-click (file://) cannot reach the API, so the thank-you page shows the manual buttons instead.
 
-`api/proxy.js` is a Vercel serverless function that keeps an upstream API key out of browser/source code. In Vercel project settings, add these environment variables:
+## Spam and abuse protection
 
-- `UPSTREAM_API_URL`: the complete upstream endpoint URL.
-- `UPSTREAM_API_KEY`: the secret, if the upstream requires one.
-- Optional: `UPSTREAM_API_KEY_HEADER` (defaults to `Authorization`) and `UPSTREAM_API_KEY_PREFIX` (defaults to `Bearer `). Set the prefix to an empty string for keys sent with no prefix.
+`api/quote.js` checks the request origin, limits each IP to 5 requests per 10 minutes (best effort, per server instance), uses a hidden honeypot field, and verifies a Cloudflare Turnstile token.
 
-Redeploy after changing environment variables. The browser can call `/api/proxy?` with normal GET query parameters or POST JSON. For example:
-
-```javascript
-const response = await fetch("/api/proxy?city=Chicago");
-const data = await response.json();
-```
-
-Do not put the upstream key in `NEXT_PUBLIC_*`, `VITE_*`, HTML, JavaScript, or repository files. Browser DevTools can still show `/api/proxy`, its request parameters, and its response. This server-side proxy hides secrets from browser/source code, but it cannot make an API impossible to inspect or undiscoverable. Do not use this pattern for GitHub Pages alone, because GitHub Pages cannot run server-side code or protect a secret.
+1. Create a free Turnstile widget at dash.cloudflare.com > Turnstile and add your domain.
+2. Put the **site key** in `services.html` (`data-sitekey="YOUR_TURNSTILE_SITE_KEY"`). It is public.
+3. Put the **secret key** in Vercel as `TURNSTILE_SECRET_KEY`, then redeploy. Without it the endpoint refuses all requests.
+4. If you use a second domain (for example www), list it in `ALLOWED_ORIGINS`.
